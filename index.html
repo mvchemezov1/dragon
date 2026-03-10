@@ -137,6 +137,10 @@
             background: #5fa7a0;
             box-shadow: 0 5px 0 #2d6b64;
         }
+        #resetBtn {
+            background: #b34f4f;
+            box-shadow: 0 5px 0 #6d2f2f;
+        }
         .modal {
             display: none;
             position: fixed;
@@ -234,6 +238,7 @@
         <button id="miniGameBtn" class="mini-game-btn"><i class="fas fa-dice"></i> Мини-игра</button>
         <button id="evolveBtn" class="evolve-btn" style="display:none;"><i class="fas fa-dragon"></i> Эволюция</button>
         <button id="dailyBtn" class="daily-btn"><i class="fas fa-calendar-day"></i> Бонус дня</button>
+        <button id="resetBtn"><i class="fas fa-undo-alt"></i> Сброс</button>
     </div>
 
     <div class="speed-control">
@@ -293,9 +298,9 @@
             
             // Инвентарь (количество предметов)
             inventory: {
-                apple: 2,
-                fish: 1,
-                ball: 1,
+                apple: 0,
+                fish: 0,
+                ball: 0,
                 potion: 0
             },
 
@@ -319,7 +324,6 @@
                     case 'ball': this.happiness = Math.min(100, this.happiness + 15); this.hunger = Math.max(0, this.hunger - 3); break;
                     case 'potion': this.health = Math.min(100, this.health + 30); break;
                 }
-                // Проверка достижения "Коллекционер" - будет в обработчике
             },
 
             // Изменение параметров со временем, зависит от характера
@@ -506,13 +510,14 @@
                         // Проверка коллекционера
                         if (!window.usedItems) window.usedItems = new Set();
                         window.usedItems.add(item);
-                        if (window.usedItems.size >= 5 && !dragonState.achievements.collector) {
+                        if (window.usedItems.size >= 4 && !dragonState.achievements.collector) { // всего 4 вида предметов
                             dragonState.achievements.collector = true;
                             showMessage('🏆 Достижение: Коллекционер!');
                         }
                         updateView({});
                         updateInventoryDisplay();
                         checkAchievements();
+                        saveState(); // <-- СОХРАНЕНИЕ
                     }
                 });
             });
@@ -527,7 +532,7 @@
         const miniGameScore = document.getElementById('miniGameScore');
         const startMiniGame = document.getElementById('startMiniGame');
         let gameScore = 0;
-        let miniGameInterval; // отдельный интервал для мини-игры
+        let miniGameInterval;
 
         function startGame() {
             gameScore = 0;
@@ -552,6 +557,7 @@
                             alert('Победа! Счастье +20');
                             dragonState.happiness = Math.min(100, dragonState.happiness + 20);
                             updateView({});
+                            saveState(); // <-- СОХРАНЕНИЕ
                             miniGameModal.classList.remove('active');
                         }
                     });
@@ -571,24 +577,42 @@
         // ---------- Эволюция ----------
         const evolveModal = document.getElementById('evolveModal');
         const closeEvolve = document.getElementById('closeEvolve');
-        document.getElementById('evolveFire').onclick = () => { dragonState.element = 'fire'; showMessage('🔥 Огненный дракон!'); evolveModal.classList.remove('active'); updateView({}); };
-        document.getElementById('evolveIce').onclick = () => { dragonState.element = 'ice'; showMessage('❄️ Ледяной дракон!'); evolveModal.classList.remove('active'); updateView({}); };
-        document.getElementById('evolveMagic').onclick = () => { dragonState.element = 'magic'; showMessage('✨ Магический дракон!'); evolveModal.classList.remove('active'); updateView({}); };
+        document.getElementById('evolveFire').onclick = () => { 
+            dragonState.element = 'fire'; 
+            showMessage('🔥 Огненный дракон!'); 
+            evolveModal.classList.remove('active'); 
+            updateView({}); 
+            saveState(); // <-- СОХРАНЕНИЕ
+        };
+        document.getElementById('evolveIce').onclick = () => { 
+            dragonState.element = 'ice'; 
+            showMessage('❄️ Ледяной дракон!'); 
+            evolveModal.classList.remove('active'); 
+            updateView({}); 
+            saveState();
+        };
+        document.getElementById('evolveMagic').onclick = () => { 
+            dragonState.element = 'magic'; 
+            showMessage('✨ Магический дракон!'); 
+            evolveModal.classList.remove('active'); 
+            updateView({}); 
+            saveState();
+        };
         closeEvolve.onclick = () => evolveModal.classList.remove('active');
 
         // ---------- Ежедневный бонус ----------
         const dailyBtn = document.getElementById('dailyBtn');
         dailyBtn.onclick = () => {
-            let last = localStorage.getItem('lastDaily');
             let today = new Date().toDateString();
-            if (last === today) {
+            if (dragonState.lastDaily === today) {
                 alert('Вы уже получали бонус сегодня!');
             } else {
-                localStorage.setItem('lastDaily', today);
+                dragonState.lastDaily = today;
                 dragonState.inventory.apple += 1;
                 dragonState.inventory.fish += 1;
                 showMessage('🎁 Ежедневный бонус: яблоко и рыба!');
                 updateInventoryDisplay();
+                saveState(); // <-- СОХРАНЕНИЕ
             }
         };
 
@@ -598,19 +622,21 @@
             dragonImage.style.transform = 'scale(1.1)';
             setTimeout(() => dragonImage.style.transform = '', 200);
             updateView({});
+            saveState(); // <-- СОХРАНЕНИЕ
         });
 
         // ---------- Модуль времени (ОСНОВНОЙ ИНТЕРВАЛ) ----------
-        let mainInterval; // основной таймер старения
+        let mainInterval;
         function setGameInterval(speedMultiplier) {
             if (mainInterval) clearInterval(mainInterval);
-            let intervalMs = 3000 / speedMultiplier; // базово 3 сек, speed 1..10
+            let intervalMs = 3000 / speedMultiplier;
             mainInterval = setInterval(() => {
                 dragonState.tick();
                 triggerRandomEvent();
                 const stageChanged = dragonState.checkStage();
                 updateView({ stageChanged, ageTick: true });
                 checkAchievements();
+                saveState(); // <-- СОХРАНЕНИЕ
             }, intervalMs);
         }
 
@@ -620,19 +646,73 @@
             setGameInterval(parseInt(e.target.value));
         });
 
-        // ---------- Инициализация ----------
-        dragonState.setRandomPersonality();
-        // Для теста дадим немного предметов
-        dragonState.inventory.apple = 3;
-        dragonState.inventory.fish = 2;
-        dragonState.inventory.ball = 1;
-        dragonState.inventory.potion = 1;
+        // ---------- Сохранение и загрузка состояния ----------
+        function saveState() {
+            const state = {
+                age: dragonState.age,
+                stage: dragonState.stage,
+                personality: dragonState.personality,
+                element: dragonState.element,
+                hunger: dragonState.hunger,
+                happiness: dragonState.happiness,
+                health: dragonState.health,
+                inventory: { ...dragonState.inventory },
+                achievements: { ...dragonState.achievements },
+                lastDaily: dragonState.lastDaily,
+                usedItems: Array.from(window.usedItems || [])
+            };
+            localStorage.setItem('dragonSaga', JSON.stringify(state));
+        }
 
+        function resetToNewGame() {
+            dragonState.age = 0;
+            dragonState.stage = 'egg';
+            dragonState.setRandomPersonality();
+            dragonState.element = 'normal';
+            dragonState.hunger = 100;
+            dragonState.happiness = 100;
+            dragonState.health = 100;
+            dragonState.inventory = { apple: 3, fish: 2, ball: 1, potion: 1 };
+            dragonState.achievements = { caretaker: false, collector: false, elder: false };
+            dragonState.lastDaily = null;
+            window.usedItems = new Set();
+            updateView({});
+            renderAchievements();
+            saveState();
+            showMessage('🔄 Прогресс сброшен. Новая игра!');
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('dragonSaga');
+            if (saved) {
+                try {
+                    const state = JSON.parse(saved);
+                    dragonState.age = state.age || 0;
+                    dragonState.stage = state.stage || 'egg';
+                    dragonState.personality = state.personality || 'lazy';
+                    dragonState.element = state.element || 'normal';
+                    dragonState.hunger = state.hunger ?? 100;
+                    dragonState.happiness = state.happiness ?? 100;
+                    dragonState.health = state.health ?? 100;
+                    dragonState.inventory = state.inventory || { apple: 3, fish: 2, ball: 1, potion: 1 };
+                    dragonState.achievements = state.achievements || { caretaker: false, collector: false, elder: false };
+                    dragonState.lastDaily = state.lastDaily || null;
+                    window.usedItems = new Set(state.usedItems || []);
+                } catch (e) {
+                    resetToNewGame();
+                }
+            } else {
+                resetToNewGame();
+            }
+        }
+
+        // ---------- Инициализация ----------
         window.usedItems = new Set(); // для отслеживания коллекционера
+        loadState(); // загружаем или создаём новую игру
 
         updateView({});
         renderAchievements();
-        setGameInterval(3); // начальная скорость
+        setGameInterval(parseInt(speedSlider.value)); // стартуем с текущей скоростью
 
         // Обработчики кнопок действий
         document.getElementById('feedBtn').addEventListener('click', () => {
@@ -641,6 +721,7 @@
             dragonImage.classList.add('feed-animation');
             setTimeout(() => dragonImage.classList.remove('feed-animation'), 400);
             updateView({});
+            saveState(); // <-- СОХРАНЕНИЕ
         });
         document.getElementById('playBtn').addEventListener('click', () => {
             dragonState.happiness = Math.min(100, dragonState.happiness + 10);
@@ -648,6 +729,7 @@
             dragonImage.classList.add('play-animation');
             setTimeout(() => dragonImage.classList.remove('play-animation'), 500);
             updateView({});
+            saveState(); // <-- СОХРАНЕНИЕ
         });
         document.getElementById('healBtn').addEventListener('click', () => {
             dragonState.health = Math.min(100, dragonState.health + 15);
@@ -655,6 +737,7 @@
             dragonImage.classList.add('heal-animation');
             setTimeout(() => dragonImage.classList.remove('heal-animation'), 600);
             updateView({});
+            saveState(); // <-- СОХРАНЕНИЕ
         });
 
         document.getElementById('inventoryBtn').addEventListener('click', openInventory);
@@ -665,12 +748,23 @@
             evolveModal.classList.add('active');
         });
 
+        // Кнопка сброса
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Сбросить весь прогресс? Это действие нельзя отменить.')) {
+                resetToNewGame();
+            }
+        });
+
         // Закрытие модалок при клике вне
         window.onclick = (e) => {
             if (e.target === inventoryModal) inventoryModal.classList.remove('active');
             if (e.target === miniGameModal) miniGameModal.classList.remove('active');
             if (e.target === evolveModal) evolveModal.classList.remove('active');
         };
+    })();
+</script>
+</body>
+</html>
     })();
 </script>
 </body>
