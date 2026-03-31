@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вырасти дракона 2.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Вырасти дракона 2.0 – Победа и рекорды</title>
     <style>
         * {
             box-sizing: border-box;
@@ -19,9 +19,9 @@
             padding: 16px;
         }
         .game-container {
-            max-width: 600px;
+            max-width: 650px;
             width: 100%;
-            background: rgba(10, 30, 30, 0.8);
+            background: rgba(10, 30, 30, 0.85);
             backdrop-filter: blur(12px);
             border-radius: 48px;
             padding: 24px;
@@ -32,7 +32,7 @@
         h1 {
             text-align: center;
             margin: 0 0 8px;
-            font-size: 2.4rem;
+            font-size: 2.2rem;
             text-shadow: 3px 3px 0 #1f4e4a;
             display: flex;
             align-items: center;
@@ -56,10 +56,7 @@
             cursor: pointer;
             user-select: none;
         }
-        .dragon-display:active {
-            transform: scale(0.98);
-        }
-        /* Анимации */
+        .dragon-display:active { transform: scale(0.98); }
         .stage-change { animation: growPulse 0.8s ease-in-out; }
         @keyframes growPulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); filter: drop-shadow(0 0 20px gold); } 100% { transform: scale(1); } }
         .age-tick { animation: wobble 0.3s ease; }
@@ -70,7 +67,7 @@
         @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
         .heal-animation { animation: glow 0.6s; }
         @keyframes glow { 0% { filter: drop-shadow(0 0 5px #2ecc71); } 50% { filter: drop-shadow(0 0 20px #2ecc71); } }
-
+        
         .stats {
             display: flex;
             flex-direction: column;
@@ -102,14 +99,35 @@
         .hunger .stat-bar-fill { background: #f39c12; }
         .happiness .stat-bar-fill { background: #f1c40f; }
         .health .stat-bar-fill { background: #2ecc71; }
+        
         .age-info, .personality-info {
             text-align: center;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             background: #1f4e4a;
             padding: 6px 12px;
             border-radius: 40px;
             margin: 8px 0;
         }
+        .victory-checklist {
+            background: #1f4e4a;
+            border-radius: 20px;
+            padding: 8px 12px;
+            margin: 12px 0;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #0e2e30;
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+        .checklist-item.completed { background: #2ecc71; color: #1e3c3f; }
         .buttons {
             display: flex;
             gap: 10px;
@@ -120,49 +138,43 @@
         button {
             background: #ffb347;
             border: none;
-            padding: 12px 18px;
+            padding: 10px 16px;
             border-radius: 40px;
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: bold;
             color: #1e3c3f;
             cursor: pointer;
-            flex: 1 1 100px;
+            flex: 1 1 90px;
             transition: 0.1s;
             box-shadow: 0 5px 0 #a0661f;
             border: 1px solid #ffe084;
         }
         button:hover { background: #ffa01e; transform: translateY(-2px); box-shadow: 0 7px 0 #a0661f; }
         button:active { transform: translateY(4px); box-shadow: 0 1px 0 #a0661f; }
-        .inventory-btn, .mini-game-btn, .evolve-btn, .daily-btn, .victory-btn {
-            background: #5fa7a0;
-            box-shadow: 0 5px 0 #2d6b64;
-        }
-        #resetBtn {
-            background: #b34f4f;
-            box-shadow: 0 5px 0 #6d2f2f;
-        }
-        .victory-btn {
-            background: #e67e22;
-            box-shadow: 0 5px 0 #b85e0a;
-        }
+        .inventory-btn, .mini-game-btn, .evolve-btn, .daily-btn, .victory-btn { background: #5fa7a0; box-shadow: 0 5px 0 #2d6b64; }
+        #resetBtn { background: #b34f4f; box-shadow: 0 5px 0 #6d2f2f; }
+        .help-btn { background: #3498db; box-shadow: 0 5px 0 #1f618d; }
+        .victory-btn { background: #e67e22; box-shadow: 0 5px 0 #b85e0a; }
         .modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.8);
             align-items: center;
             justify-content: center;
-            z-index: 10;
+            z-index: 20;
         }
         .modal.active { display: flex; }
         .modal-content {
             background: #1f4e4a;
             padding: 24px;
             border-radius: 40px;
-            max-width: 400px;
+            max-width: 450px;
             width: 90%;
             color: white;
             border: 3px solid #ffb347;
+            max-height: 80vh;
+            overflow-y: auto;
         }
         .item-list {
             display: grid;
@@ -200,7 +212,7 @@
             background: #2d6b64;
             border-radius: 30px;
             padding: 4px 12px;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             border: 1px solid gold;
             opacity: 0.5;
         }
@@ -219,27 +231,57 @@
             border-radius: 30px;
             padding: 6px;
             margin: 10px 0;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
         }
+        .mini-game-field {
+            min-height: 200px;
+            background: #2c5a55;
+            border-radius: 30px;
+            position: relative;
+            margin: 15px 0;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        .mouse-icon {
+            position: absolute;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+        .mouse-icon:hover { transform: scale(1.1); }
+        .timer-bar {
+            height: 8px;
+            background: #ffb347;
+            width: 100%;
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+        .help-text { margin-bottom: 12px; line-height: 1.4; }
+        hr { border-color: #ffb347; margin: 10px 0; }
+        .stat-value { font-size: 0.8rem; margin-left: 5px; }
     </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
 <div class="game-container">
-    <h1>🐉 Драконья сага <span id="personalityIcon"></span></h1>
-    <div class="dragon-display" id="dragonImage" title="Погладить">🥚</div>
+    <h1>🐉 Драконья сага <span id="personalityIcon"></span> <button id="helpButton" class="help-btn" style="font-size:1rem; padding:4px 12px;"><i class="fas fa-question"></i></button></h1>
+    <div class="dragon-display" id="dragonImage" title="Погладить (+1 счастье)">🥚</div>
 
     <div class="stats">
-        <div class="stat-item hunger"><span class="stat-label"><i class="fas fa-utensils"></i> Голод</span><div class="stat-bar-bg"><div class="stat-bar-fill" id="hungerBar"></div></div></div>
-        <div class="stat-item happiness"><span class="stat-label"><i class="fas fa-heart"></i> Счастье</span><div class="stat-bar-bg"><div class="stat-bar-fill" id="happinessBar"></div></div></div>
-        <div class="stat-item health"><span class="stat-label"><i class="fas fa-bolt"></i> Здоровье</span><div class="stat-bar-bg"><div class="stat-bar-fill" id="healthBar"></div></div></div>
+        <div class="stat-item hunger"><span class="stat-label"><i class="fas fa-utensils"></i> Голод</span><div class="stat-bar-bg"><div class="stat-bar-fill" id="hungerBar"></div></div><span id="hungerValue" class="stat-value">100</span></div>
+        <div class="stat-item happiness"><span class="stat-label"><i class="fas fa-heart"></i> Счастье</span><div class="stat-bar-bg"><div class="stat-bar-fill" id="happinessBar"></div></div><span id="happinessValue" class="stat-value">100</span></div>
+        <div class="stat-item health"><span class="stat-label"><i class="fas fa-bolt"></i> Здоровье</span><div class="stat-bar-bg"><div class="stat-bar-fill" id="healthBar"></div></div><span id="healthValue" class="stat-value">100</span></div>
     </div>
 
     <div class="age-info" id="ageDisplay">Возраст: 0</div>
     <div class="personality-info" id="personalityDisplay">Характер: ???</div>
-    <div id="stageDisplay" style="text-align:center; font-size:1.3rem;">Яйцо</div>
+    <div id="stageDisplay" style="text-align:center; font-size:1.2rem;">Яйцо</div>
+    
+    <!-- Чек-лист цели -->
+    <div class="victory-checklist" id="victoryChecklist"></div>
 
-    <div class="event-log" id="eventLog">✨ Добро пожаловать!</div>
+    <div class="event-log" id="eventLog">✨ Добро пожаловать! Нажми на знак вопроса для обучения.</div>
 
     <div class="buttons">
         <button id="feedBtn"><i class="fas fa-apple-alt"></i> Кормить</button>
@@ -264,170 +306,142 @@
     <div class="achievements" id="achievementsList"></div>
 </div>
 
-<!-- Модальное окно инвентаря -->
-<div id="inventoryModal" class="modal">
+<!-- Модальное окно туториала -->
+<div id="tutorialModal" class="modal">
     <div class="modal-content">
-        <span class="close" id="closeInventory">&times;</span>
-        <h3>🧺 Инвентарь</h3>
-        <div class="item-list" id="inventoryItems"></div>
+        <span class="close" id="closeTutorial">&times;</span>
+        <h3><i class="fas fa-dragon"></i> Как вырастить легендарного дракона</h3>
+        <div class="help-text">
+            <p><strong>🎯 Цель игры:</strong> Вырастить взрослого дракона, выбрать стихию (огонь/лёд/магия) и получить все три достижения. После этого нажмите «Завершить путь» и получите рекордные очки!</p>
+            <p><strong>📊 Параметры:</strong> Голод, Счастье, Здоровье. Если какой-то упадёт до 0 — дракон заболеет, а при здоровье 0 — умрёт. Следите за ними!</p>
+            <p><strong>🍎 Действия:</strong> Кормите, играйте, лечите. Используйте предметы из инвентаря (яблоко, рыба, мяч, зелье).</p>
+            <p><strong>🏆 Достижения:</strong> Заботливый (все параметры >90), Коллекционер (использовать все 4 типа предметов), Долгожитель (возраст >20).</p>
+            <p><strong>🎮 Мини-игра:</strong> Ловите мышек, получите счастье и случайный предмет!</p>
+            <p><strong>⚡ Скорость:</strong> Ползунок внизу ускоряет или замедляет течение времени.</p>
+        </div>
+        <button id="closeTutorialBtn" style="margin-top:10px;">Понятно!</button>
     </div>
 </div>
 
-<!-- Модальное окно мини-игры -->
+<!-- Модальное окно инвентаря -->
+<div id="inventoryModal" class="modal"><div class="modal-content"><span class="close" id="closeInventory">&times;</span><h3>🧺 Инвентарь</h3><div class="item-list" id="inventoryItems"></div></div></div>
+
+<!-- Модальное окно мини-игры (новая версия) -->
 <div id="miniGameModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <span class="close" id="closeMiniGame">&times;</span>
-        <h3>🐁 Поймай мышку!</h3>
-        <p>Кликай на мышек, пока они не убежали.</p>
-        <div id="miniGameArea" style="min-height:150px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:20px 0;"></div>
-        <p id="miniGameScore">Счёт: 0</p>
-        <button id="startMiniGame">Старт</button>
+        <h3>🐭 Охота на мышек!</h3>
+        <p>Поймай 5 мышек за 15 секунд. Награда: +30 счастья и случайный предмет!</p>
+        <div id="miniGameField" class="mini-game-field" style="position:relative; height:200px; background:#2c5a55;"></div>
+        <div class="timer-bar" id="miniGameTimerBar"></div>
+        <p id="miniGameScore">Счёт: 0 / 5</p>
+        <button id="startMiniGameBtn" class="mini-game-btn">Начать охоту</button>
     </div>
 </div>
 
 <!-- Модальное окно эволюции -->
-<div id="evolveModal" class="modal">
-    <div class="modal-content">
-        <span class="close" id="closeEvolve">&times;</span>
-        <h3>🌟 Выберите путь дракона</h3>
-        <div class="item-list">
-            <div class="item-card" id="evolveFire">🔥 Огненный</div>
-            <div class="item-card" id="evolveIce">❄️ Ледяной</div>
-            <div class="item-card" id="evolveMagic">✨ Магический</div>
-        </div>
-    </div>
-</div>
+<div id="evolveModal" class="modal"><div class="modal-content"><span class="close" id="closeEvolve">&times;</span><h3>🌟 Выберите путь дракона</h3><div class="item-list"><div class="item-card" id="evolveFire">🔥 Огненный</div><div class="item-card" id="evolveIce">❄️ Ледяной</div><div class="item-card" id="evolveMagic">✨ Магический</div></div></div></div>
+
+<!-- Модальное окно смерти -->
+<div id="deathModal" class="modal"><div class="modal-content"><span class="close" id="closeDeath">&times;</span><h3>💀 Дракон погиб...</h3><p id="deathMessage"></p><button id="resetAfterDeath">Начать новую игру</button></div></div>
 
 <!-- Модальное окно победы -->
-<div id="victoryModal" class="modal">
-    <div class="modal-content">
-        <span class="close" id="closeVictory">&times;</span>
-        <h3>🏆 ВАША ПОБЕДА 🏆</h3>
-        <div id="victoryDetails"></div>
-        <button id="resetAfterVictory" style="margin-top: 15px;">Начать новую игру</button>
-    </div>
-</div>
+<div id="victoryModal" class="modal"><div class="modal-content"><span class="close" id="closeVictory">&times;</span><h3>🏆 ПОБЕДА!</h3><div id="victoryDetails"></div><button id="resetAfterVictory">Начать новую игру</button></div></div>
 
 <script>
     (function() {
-        // ---------- Модуль состояния (State) ----------
+        // ========== СОСТОЯНИЕ ==========
         const dragonState = {
-            age: 0,
-            stage: 'egg',          // egg, hatchling, teen, adult
-            personality: '',       // lazy, active, moody
-            element: 'normal',     // normal, fire, ice, magic (после эволюции)
-            hunger: 100,
-            happiness: 100,
-            health: 100,
-            
-            // Инвентарь (количество предметов)
-            inventory: {
-                apple: 0,
-                fish: 0,
-                ball: 0,
-                potion: 0
-            },
-
-            // Достижения (булевы)
-            achievements: {
-                caretaker: false,
-                collector: false,
-                elder: false
-            },
-
-            // Для ежедневного бонуса (храним дату последнего получения)
+            age: 0, stage: 'egg', personality: '', element: 'normal',
+            hunger: 100, happiness: 100, health: 100,
+            inventory: { apple: 3, fish: 2, ball: 1, potion: 1 },
+            achievements: { caretaker: false, collector: false, elder: false },
             lastDaily: null,
-
+            gameEnded: false,     // true если победа или смерть
+            dead: false,
+            tutorialShown: false,
             stageThresholds: { egg: 5, hatchling: 10, teen: 15, adult: Infinity },
             
-            // Флаг завершения игры (победы)
-            gameEnded: false,
-            
-            // Методы действий с предметами
             useItem(item) {
                 switch(item) {
-                    case 'apple': this.hunger = Math.min(100, this.hunger + 10); this.health = Math.min(100, this.health + 5); break;
-                    case 'fish': this.hunger = Math.min(100, this.hunger + 20); this.happiness = Math.max(0, this.happiness - 5); break;
-                    case 'ball': this.happiness = Math.min(100, this.happiness + 15); this.hunger = Math.max(0, this.hunger - 3); break;
-                    case 'potion': this.health = Math.min(100, this.health + 30); break;
+                    case 'apple': this.hunger = Math.min(100, this.hunger + 12); this.health = Math.min(100, this.health + 3); break;
+                    case 'fish': this.hunger = Math.min(100, this.hunger + 20); this.happiness = Math.max(0, this.happiness - 3); break;
+                    case 'ball': this.happiness = Math.min(100, this.happiness + 18); this.hunger = Math.max(0, this.hunger - 2); break;
+                    case 'potion': this.health = Math.min(100, this.health + 35); break;
                 }
             },
-
-            // Изменение параметров со временем, зависит от характера
+            
             tick() {
                 if (this.gameEnded) return;
-                let hungerDec = 2, happinessDec = 1;
+                let hungerDec = 2, happinessDec = 2;
                 if (this.personality === 'lazy') { hungerDec = 1; happinessDec = 2; }
-                else if (this.personality === 'active') { hungerDec = 3; happinessDec = 1; }
-                else if (this.personality === 'moody') { hungerDec = 2; happinessDec = 2; } // базово
-
+                else if (this.personality === 'active') { hungerDec = 3; happinessDec = 2; }
+                else if (this.personality === 'moody') { hungerDec = 2; happinessDec = 3; }
+                
                 this.age++;
                 this.hunger = Math.max(0, this.hunger - hungerDec);
                 this.happiness = Math.max(0, this.happiness - happinessDec);
                 
-                if (this.hunger < 30 || this.happiness < 30) this.health = Math.max(0, this.health - 3);
-                else this.health = Math.min(100, this.health + 1);
+                // Ухудшение здоровья при низких параметрах
+                if (this.hunger <= 20 || this.happiness <= 20) {
+                    this.health = Math.max(0, this.health - 4);
+                } else if (this.hunger > 50 && this.happiness > 50) {
+                    this.health = Math.min(100, this.health + 1);
+                }
                 
-                this.health = Math.min(100, this.health);
+                if (this.health <= 0) {
+                    this.gameEnded = true;
+                    this.dead = true;
+                    showDeathMessage("💔 Ваш дракон умер от истощения и болезней. Попробуйте лучше заботиться о нём в следующий раз!");
+                }
             },
-
-            // Проверка стадии
+            
             checkStage() {
                 let newStage = this.stage;
                 if (this.age >= this.stageThresholds.egg && this.stage === 'egg') newStage = 'hatchling';
                 else if (this.age >= this.stageThresholds.hatchling && this.stage === 'hatchling') newStage = 'teen';
                 else if (this.age >= this.stageThresholds.teen && this.stage === 'teen') newStage = 'adult';
-                
                 if (newStage !== this.stage) {
                     this.stage = newStage;
                     return true;
                 }
                 return false;
             },
-
-            // Установка характера при старте
+            
             setRandomPersonality() {
                 const types = ['lazy', 'active', 'moody'];
                 this.personality = types[Math.floor(Math.random() * types.length)];
             }
         };
-
-        // ---------- Случайные события ----------
-        const randomEvents = [
-            { hunger: 10, happiness: 5, health: 5, message: '🍓 Дракон нашёл сладкую ягодку!' },
-            { hunger: -5, happiness: -10, health: -10, message: '😷 Дракон простудился.' },
-            { hunger: 20, happiness: 10, health: 10, message: '🧚 Фея оставила угощение!' },
-            { hunger: -5, happiness: -15, health: 0, message: '⛈️ Гроза напугала дракона.' },
-            { hunger: 0, happiness: 15, health: 0, message: '🌈 Дракон увидел радугу и повеселел.' }
-        ];
-
-        function triggerRandomEvent() {
-            if (dragonState.gameEnded) return;
-            if (Math.random() < 0.3) { // 30% шанс
-                const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
-                dragonState.hunger = Math.min(100, Math.max(0, dragonState.hunger + (event.hunger || 0)));
-                dragonState.happiness = Math.min(100, Math.max(0, dragonState.happiness + (event.happiness || 0)));
-                dragonState.health = Math.min(100, Math.max(0, dragonState.health + (event.health || 0)));
-                showMessage(event.message);
-            }
+        
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        let mainInterval;
+        let usedItemsSet = new Set();
+        
+        function showMessage(msg, isError = false) {
+            const log = document.getElementById('eventLog');
+            log.textContent = msg;
+            if (isError) log.style.background = "#b34f4f";
+            else log.style.background = "#0e2e30";
+            setTimeout(() => { if (document.getElementById('eventLog').textContent === msg) document.getElementById('eventLog').style.background = "#0e2e30"; }, 3000);
         }
-
-        // ---------- Модуль отображения (View) ----------
-        const dragonImage = document.getElementById('dragonImage');
-        const hungerBar = document.getElementById('hungerBar');
-        const happinessBar = document.getElementById('happinessBar');
-        const healthBar = document.getElementById('healthBar');
-        const ageDisplay = document.getElementById('ageDisplay');
-        const stageDisplay = document.getElementById('stageDisplay');
-        const personalityDisplay = document.getElementById('personalityDisplay');
-        const personalityIcon = document.getElementById('personalityIcon');
-        const eventLog = document.getElementById('eventLog');
-        const achievementsDiv = document.getElementById('achievementsList');
-        const evolveBtn = document.getElementById('evolveBtn');
-        const victoryBtn = document.getElementById('victoryBtn');
-        const victoryPreviewDiv = document.getElementById('victoryPreview');
-
-        // Соответствие стадии и эмодзи с учётом элемента
+        
+        function showDeathMessage(msg) {
+            document.getElementById('deathMessage').innerHTML = msg;
+            document.getElementById('deathModal').classList.add('active');
+            saveState();
+        }
+        
+        function actionGuard() {
+            if (dragonState.gameEnded) {
+                if (dragonState.dead) showMessage("Дракон мёртв. Нажмите Сброс для новой игры.", true);
+                else showMessage("Игра завершена. Нажмите Сброс.", true);
+                return false;
+            }
+            return true;
+        }
+        
+        // ========== ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ==========
         function getDragonEmoji() {
             if (dragonState.stage === 'egg') return '🥚';
             if (dragonState.stage === 'hatchling') return '🐣';
@@ -445,104 +459,104 @@
             }
             return '🥚';
         }
-
+        
         const stageNames = { egg: 'Яйцо', hatchling: 'Детёныш', teen: 'Юный дракон', adult: 'Взрослый дракон' };
         const personalityNames = { lazy: 'Ленивый', active: 'Активный', moody: 'Капризный' };
-
+        
         function updateView(options = {}) {
-            dragonImage.textContent = getDragonEmoji();
-            hungerBar.style.width = dragonState.hunger + '%';
-            happinessBar.style.width = dragonState.happiness + '%';
-            healthBar.style.width = dragonState.health + '%';
-            ageDisplay.textContent = `Возраст: ${dragonState.age}`;
-            stageDisplay.textContent = stageNames[dragonState.stage];
-            personalityDisplay.textContent = `Характер: ${personalityNames[dragonState.personality] || '???'}`;
-            if (dragonState.personality === 'lazy') personalityIcon.innerHTML = '🦥';
-            else if (dragonState.personality === 'active') personalityIcon.innerHTML = '⚡';
-            else if (dragonState.personality === 'moody') personalityIcon.innerHTML = '😤';
-            else personalityIcon.innerHTML = '';
-
-            // Показываем кнопку эволюции, если взрослый и ещё не выбрана стихия, и игра не закончена
-            if (!dragonState.gameEnded && dragonState.stage === 'adult' && dragonState.element === 'normal') {
-                evolveBtn.style.display = 'block';
-            } else {
-                evolveBtn.style.display = 'none';
-            }
-
-            // Проверка условий для кнопки победы
-            const canWin = !dragonState.gameEnded && 
-                           dragonState.stage === 'adult' && 
-                           dragonState.element !== 'normal' && 
-                           dragonState.achievements.caretaker && 
-                           dragonState.achievements.collector && 
-                           dragonState.achievements.elder;
-            victoryBtn.style.display = canWin ? 'block' : 'none';
+            document.getElementById('dragonImage').textContent = getDragonEmoji();
+            document.getElementById('hungerBar').style.width = dragonState.hunger + '%';
+            document.getElementById('happinessBar').style.width = dragonState.happiness + '%';
+            document.getElementById('healthBar').style.width = dragonState.health + '%';
+            document.getElementById('hungerValue').innerText = dragonState.hunger;
+            document.getElementById('happinessValue').innerText = dragonState.happiness;
+            document.getElementById('healthValue').innerText = dragonState.health;
+            document.getElementById('ageDisplay').innerHTML = `Возраст: ${dragonState.age}`;
+            document.getElementById('stageDisplay').innerHTML = stageNames[dragonState.stage];
+            document.getElementById('personalityDisplay').innerHTML = `Характер: ${personalityNames[dragonState.personality] || '???'}`;
+            const iconSpan = document.getElementById('personalityIcon');
+            if (dragonState.personality === 'lazy') iconSpan.innerHTML = '🦥';
+            else if (dragonState.personality === 'active') iconSpan.innerHTML = '⚡';
+            else if (dragonState.personality === 'moody') iconSpan.innerHTML = '😤';
+            else iconSpan.innerHTML = '';
+            
+            // Кнопка эволюции
+            const evolveBtn = document.getElementById('evolveBtn');
+            if (!dragonState.gameEnded && dragonState.stage === 'adult' && dragonState.element === 'normal') evolveBtn.style.display = 'block';
+            else evolveBtn.style.display = 'none';
+            
+            // Кнопка победы
+            const canWin = !dragonState.gameEnded && dragonState.stage === 'adult' && dragonState.element !== 'normal' && 
+                           dragonState.achievements.caretaker && dragonState.achievements.collector && dragonState.achievements.elder;
+            document.getElementById('victoryBtn').style.display = canWin ? 'block' : 'none';
             
             if (canWin) {
                 const preview = calculateVictoryPoints();
-                victoryPreviewDiv.innerHTML = `🏆 Потенциальные очки победы: ${preview.total}`;
+                document.getElementById('victoryPreview').innerHTML = `🏆 Потенциальные очки победы: ${preview.total}`;
             } else {
-                victoryPreviewDiv.innerHTML = `🏆 Завершите все условия (взрослый, стихия, все достижения) для победы.`;
+                document.getElementById('victoryPreview').innerHTML = `🏆 Выполните все условия (взрослый, стихия, 3 достижения) для победы.`;
             }
-
+            
+            // Чек-лист
+            updateChecklist();
+            
             if (options.stageChanged) {
-                dragonImage.classList.add('stage-change');
-                setTimeout(() => dragonImage.classList.remove('stage-change'), 800);
+                document.getElementById('dragonImage').classList.add('stage-change');
+                setTimeout(() => document.getElementById('dragonImage').classList.remove('stage-change'), 800);
             }
             if (options.ageTick) {
-                dragonImage.classList.add('age-tick');
-                setTimeout(() => dragonImage.classList.remove('age-tick'), 300);
+                document.getElementById('dragonImage').classList.add('age-tick');
+                setTimeout(() => document.getElementById('dragonImage').classList.remove('age-tick'), 300);
             }
         }
-
-        function showMessage(msg) {
-            if (dragonState.gameEnded) return;
-            eventLog.textContent = msg;
-            setTimeout(() => { if (eventLog.textContent === msg) eventLog.textContent = '✨ Ждите событий...'; }, 3000);
+        
+        function updateChecklist() {
+            const container = document.getElementById('victoryChecklist');
+            const adult = dragonState.stage === 'adult';
+            const elementChosen = dragonState.element !== 'normal';
+            const achievements = dragonState.achievements;
+            const items = [
+                { label: "🐉 Взрослый дракон", done: adult },
+                { label: "✨ Выбрана стихия", done: elementChosen },
+                { label: "🏅 Заботливый", done: achievements.caretaker },
+                { label: "📦 Коллекционер", done: achievements.collector },
+                { label: "🐢 Долгожитель", done: achievements.elder }
+            ];
+            container.innerHTML = items.map(i => `<div class="checklist-item ${i.done ? 'completed' : ''}"><i class="fas ${i.done ? 'fa-check-circle' : 'fa-circle'}"></i> ${i.label}</div>`).join('');
         }
-
-        // ---------- Достижения ----------
-        function checkAchievements() {
-            if (dragonState.gameEnded) return;
-            // Заботливый: все параметры > 90
-            if (dragonState.hunger > 90 && dragonState.happiness > 90 && dragonState.health > 90) {
-                if (!dragonState.achievements.caretaker) {
-                    dragonState.achievements.caretaker = true;
-                    showMessage('🏆 Достижение: Заботливый хозяин!');
-                }
-            }
-            // Элдер - возраст > 20
-            if (dragonState.age > 20 && !dragonState.achievements.elder) {
-                dragonState.achievements.elder = true;
-                showMessage('🏆 Достижение: Долгожитель!');
-            }
-            renderAchievements();
-        }
-
+        
         function renderAchievements() {
-            let html = '';
             const ach = dragonState.achievements;
-            html += `<span class="achievement-badge ${ach.caretaker ? 'unlocked' : ''}">🏅 Заботливый</span>`;
+            let html = `<span class="achievement-badge ${ach.caretaker ? 'unlocked' : ''}">🏅 Заботливый</span>`;
             html += `<span class="achievement-badge ${ach.collector ? 'unlocked' : ''}">📦 Коллекционер</span>`;
             html += `<span class="achievement-badge ${ach.elder ? 'unlocked' : ''}">🐢 Долгожитель</span>`;
-            achievementsDiv.innerHTML = html;
+            document.getElementById('achievementsList').innerHTML = html;
         }
-
-        // ---------- Инвентарь ----------
-        const inventoryModal = document.getElementById('inventoryModal');
-        const inventoryItemsDiv = document.getElementById('inventoryItems');
-        const closeInventory = document.getElementById('closeInventory');
-
-        function openInventory() {
-            if (dragonState.gameEnded) {
-                showMessage('Игра завершена, начните новую игру.');
-                return;
+        
+        function checkAchievements() {
+            if (dragonState.gameEnded) return;
+            if (dragonState.hunger > 90 && dragonState.happiness > 90 && dragonState.health > 90 && !dragonState.achievements.caretaker) {
+                dragonState.achievements.caretaker = true;
+                showMessage('🏆 Достижение: Заботливый хозяин! +500 очков к победе');
             }
-            updateInventoryDisplay();
-            inventoryModal.classList.add('active');
+            if (dragonState.age > 20 && !dragonState.achievements.elder) {
+                dragonState.achievements.elder = true;
+                showMessage('🏆 Достижение: Долгожитель! +500 очков');
+            }
+            // Коллекционер проверяется при использовании предметов
+            renderAchievements();
+            updateView({});
         }
-
+        
+        // ========== ИНВЕНТАРЬ ==========
+        function openInventory() {
+            if (!actionGuard()) return;
+            updateInventoryDisplay();
+            document.getElementById('inventoryModal').classList.add('active');
+        }
+        
         function updateInventoryDisplay() {
+            const container = document.getElementById('inventoryItems');
             let html = '';
             for (let [item, count] of Object.entries(dragonState.inventory)) {
                 if (count > 0) {
@@ -550,24 +564,19 @@
                     html += `<div class="item-card" data-item="${item}">${name} x${count}</div>`;
                 }
             }
-            if (html === '') html = '<p>Инвентарь пуст</p>';
-            inventoryItemsDiv.innerHTML = html;
-
+            if (html === '') html = '<p>Инвентарь пуст. Получите предметы в мини-игре или ежедневном бонусе.</p>';
+            container.innerHTML = html;
             document.querySelectorAll('.item-card[data-item]').forEach(card => {
                 card.addEventListener('click', () => {
-                    if (dragonState.gameEnded) {
-                        showMessage('Игра завершена, предметы использовать нельзя.');
-                        return;
-                    }
+                    if (!actionGuard()) return;
                     let item = card.dataset.item;
                     if (dragonState.inventory[item] > 0) {
                         dragonState.inventory[item]--;
                         dragonState.useItem(item);
-                        if (!window.usedItems) window.usedItems = new Set();
-                        window.usedItems.add(item);
-                        if (window.usedItems.size >= 4 && !dragonState.achievements.collector) {
+                        usedItemsSet.add(item);
+                        if (usedItemsSet.size >= 4 && !dragonState.achievements.collector) {
                             dragonState.achievements.collector = true;
-                            showMessage('🏆 Достижение: Коллекционер!');
+                            showMessage('🏆 Достижение: Коллекционер! Использованы все виды предметов');
                         }
                         updateView({});
                         updateInventoryDisplay();
@@ -577,357 +586,291 @@
                 });
             });
         }
-
-        closeInventory.onclick = () => inventoryModal.classList.remove('active');
-
-        // ---------- Мини-игра (упрощённая) ----------
-        const miniGameModal = document.getElementById('miniGameModal');
-        const closeMiniGame = document.getElementById('closeMiniGame');
-        const miniGameArea = document.getElementById('miniGameArea');
-        const miniGameScore = document.getElementById('miniGameScore');
-        const startMiniGame = document.getElementById('startMiniGame');
-        let gameScore = 0;
-        let miniGameInterval;
-
-        function startGame() {
-            if (dragonState.gameEnded) {
-                alert('Игра завершена, мини-игра недоступна.');
-                return;
-            }
-            gameScore = 0;
-            miniGameScore.textContent = 'Счёт: 0';
-            miniGameArea.innerHTML = '';
+        
+        // ========== МИНИ-ИГРА (новая) ==========
+        let miniGameActive = false;
+        let miniGameInterval = null;
+        let miniGameScore = 0;
+        let miniGameTimeLeft = 15;
+        let miniGameTarget = 5;
+        
+        function startMiniGame() {
+            if (!actionGuard()) return;
+            if (miniGameActive) return;
+            const field = document.getElementById('miniGameField');
+            field.innerHTML = '';
+            miniGameScore = 0;
+            miniGameTimeLeft = 15;
+            miniGameActive = true;
+            document.getElementById('miniGameScore').innerText = `Счёт: 0 / ${miniGameTarget}`;
+            document.getElementById('miniGameTimerBar').style.width = '100%';
             if (miniGameInterval) clearInterval(miniGameInterval);
-            miniGameInterval = setInterval(() => {
-                if (miniGameArea.children.length < 5) {
-                    let mouse = document.createElement('span');
-                    mouse.textContent = '🐭';
-                    mouse.style.fontSize = '30px';
-                    mouse.style.cursor = 'pointer';
-                    mouse.style.position = 'relative';
-                    mouse.style.left = Math.random() * 150 + 'px';
-                    mouse.addEventListener('click', function(e) {
-                        gameScore++;
-                        miniGameScore.textContent = `Счёт: ${gameScore}`;
-                        this.remove();
-                        if (gameScore >= 10) {
-                            clearInterval(miniGameInterval);
-                            miniGameInterval = null;
-                            alert('Победа! Счастье +20');
-                            dragonState.happiness = Math.min(100, dragonState.happiness + 20);
-                            updateView({});
-                            saveState();
-                            miniGameModal.classList.remove('active');
+            
+            // Таймер
+            const timerInterval = setInterval(() => {
+                if (!miniGameActive) { clearInterval(timerInterval); return; }
+                miniGameTimeLeft -= 0.1;
+                if (miniGameTimeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endMiniGame(false);
+                } else {
+                    const percent = (miniGameTimeLeft / 15) * 100;
+                    document.getElementById('miniGameTimerBar').style.width = Math.max(0, percent) + '%';
+                }
+            }, 100);
+            
+            // Генерация мышей
+            const spawnInterval = setInterval(() => {
+                if (!miniGameActive) { clearInterval(spawnInterval); return; }
+                if (miniGameScore >= miniGameTarget) {
+                    clearInterval(spawnInterval);
+                    endMiniGame(true);
+                    return;
+                }
+                if (field.children.length < 8) {
+                    const mouse = document.createElement('div');
+                    mouse.className = 'mouse-icon';
+                    mouse.innerHTML = '🐭';
+                    const maxX = field.clientWidth - 40;
+                    const maxY = field.clientHeight - 40;
+                    mouse.style.left = Math.random() * Math.max(0, maxX) + 'px';
+                    mouse.style.top = Math.random() * Math.max(0, maxY) + 'px';
+                    mouse.style.position = 'absolute';
+                    mouse.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!miniGameActive) return;
+                        miniGameScore++;
+                        document.getElementById('miniGameScore').innerText = `Счёт: ${miniGameScore} / ${miniGameTarget}`;
+                        mouse.remove();
+                        if (miniGameScore >= miniGameTarget) {
+                            endMiniGame(true);
                         }
                     });
-                    miniGameArea.appendChild(mouse);
+                    field.appendChild(mouse);
                     setTimeout(() => { if (mouse.parentNode) mouse.remove(); }, 2000);
                 }
-            }, 800);
+            }, 600);
+            
+            miniGameInterval = setInterval(() => {}, 1000); // dummy
+            miniGameInterval.spawn = spawnInterval;
+            miniGameInterval.timer = timerInterval;
         }
-
-        startMiniGame.onclick = startGame;
-        closeMiniGame.onclick = () => {
-            clearInterval(miniGameInterval);
-            miniGameInterval = null;
-            miniGameModal.classList.remove('active');
-        };
-
-        // ---------- Эволюция ----------
-        const evolveModal = document.getElementById('evolveModal');
-        const closeEvolve = document.getElementById('closeEvolve');
-        document.getElementById('evolveFire').onclick = () => { 
-            if (dragonState.gameEnded) return;
-            dragonState.element = 'fire'; 
-            showMessage('🔥 Огненный дракон!'); 
-            evolveModal.classList.remove('active'); 
-            updateView({}); 
-            saveState();
-        };
-        document.getElementById('evolveIce').onclick = () => { 
-            if (dragonState.gameEnded) return;
-            dragonState.element = 'ice'; 
-            showMessage('❄️ Ледяной дракон!'); 
-            evolveModal.classList.remove('active'); 
-            updateView({}); 
-            saveState();
-        };
-        document.getElementById('evolveMagic').onclick = () => { 
-            if (dragonState.gameEnded) return;
-            dragonState.element = 'magic'; 
-            showMessage('✨ Магический дракон!'); 
-            evolveModal.classList.remove('active'); 
-            updateView({}); 
-            saveState();
-        };
-        closeEvolve.onclick = () => evolveModal.classList.remove('active');
-
-        // ---------- Ежедневный бонус ----------
-        const dailyBtn = document.getElementById('dailyBtn');
-        dailyBtn.onclick = () => {
-            if (dragonState.gameEnded) {
-                showMessage('Игра завершена, бонус недоступен.');
-                return;
+        
+        function endMiniGame(success) {
+            if (!miniGameActive) return;
+            miniGameActive = false;
+            if (miniGameInterval) {
+                clearInterval(miniGameInterval.spawn);
+                clearInterval(miniGameInterval.timer);
+                clearInterval(miniGameInterval);
+                miniGameInterval = null;
             }
+            if (success && miniGameScore >= miniGameTarget) {
+                const rewardHappy = 30;
+                dragonState.happiness = Math.min(100, dragonState.happiness + rewardHappy);
+                // случайный предмет
+                const itemsList = ['apple', 'fish', 'ball', 'potion'];
+                const randItem = itemsList[Math.floor(Math.random() * itemsList.length)];
+                dragonState.inventory[randItem] = (dragonState.inventory[randItem] || 0) + 1;
+                showMessage(`🎉 Победа в мини-игре! +${rewardHappy} счастья и ${randItem === 'apple' ? '🍎' : randItem === 'fish' ? '🐟' : randItem === 'ball' ? '⚽' : '🧪'} в инвентарь!`);
+                updateView({});
+                checkAchievements();
+                saveState();
+            } else {
+                showMessage(`😞 Неудача в мини-игре... Поймано ${miniGameScore}/${miniGameTarget} мышек. Попробуйте ещё!`);
+            }
+            document.getElementById('miniGameField').innerHTML = '';
+            document.getElementById('miniGameTimerBar').style.width = '0%';
+            document.getElementById('miniGameScore').innerText = `Счёт: 0 / ${miniGameTarget}`;
+        }
+        
+        // ========== ДЕЙСТВИЯ ==========
+        function feed() {
+            if (!actionGuard()) return;
+            if (dragonState.hunger > 95) { showMessage("Дракон сыт, он отказывается от еды.", true); return; }
+            dragonState.hunger = Math.min(100, dragonState.hunger + 15);
+            dragonState.health = Math.min(100, dragonState.health + 2);
+            document.getElementById('dragonImage').classList.add('feed-animation');
+            setTimeout(() => document.getElementById('dragonImage').classList.remove('feed-animation'), 400);
+            updateView({});
+            checkAchievements();
+            saveState();
+        }
+        
+        function play() {
+            if (!actionGuard()) return;
+            if (dragonState.happiness > 95) { showMessage("Дракон устал играть, дайте ему отдохнуть.", true); return; }
+            dragonState.happiness = Math.min(100, dragonState.happiness + 15);
+            dragonState.hunger = Math.max(0, dragonState.hunger - 5);
+            document.getElementById('dragonImage').classList.add('play-animation');
+            setTimeout(() => document.getElementById('dragonImage').classList.remove('play-animation'), 500);
+            updateView({});
+            checkAchievements();
+            saveState();
+        }
+        
+        function heal() {
+            if (!actionGuard()) return;
+            if (dragonState.health > 95) { showMessage("Дракон здоров, лечение не требуется.", true); return; }
+            dragonState.health = Math.min(100, dragonState.health + 20);
+            dragonState.happiness = Math.max(0, dragonState.happiness - 3);
+            document.getElementById('dragonImage').classList.add('heal-animation');
+            setTimeout(() => document.getElementById('dragonImage').classList.remove('heal-animation'), 600);
+            updateView({});
+            checkAchievements();
+            saveState();
+        }
+        
+        // Ежедневный бонус (усилен)
+        function dailyBonus() {
+            if (!actionGuard()) return;
             let today = new Date().toDateString();
             if (dragonState.lastDaily === today) {
-                alert('Вы уже получали бонус сегодня!');
+                alert("Вы уже получали бонус сегодня!");
             } else {
                 dragonState.lastDaily = today;
-                dragonState.inventory.apple += 1;
+                dragonState.inventory.apple += 2;
                 dragonState.inventory.fish += 1;
-                showMessage('🎁 Ежедневный бонус: яблоко и рыба!');
+                dragonState.inventory.ball += 1;
+                showMessage("🎁 Ежедневный бонус: 2 яблока, рыба и мяч!");
                 updateInventoryDisplay();
                 saveState();
             }
-        };
-
-        // ---------- Поглаживание ----------
-        dragonImage.addEventListener('click', () => {
-            if (dragonState.gameEnded) {
-                showMessage('Игра завершена, погладить нельзя.');
-                return;
-            }
-            dragonState.happiness = Math.min(100, dragonState.happiness + 1);
-            dragonImage.style.transform = 'scale(1.1)';
-            setTimeout(() => dragonImage.style.transform = '', 200);
-            updateView({});
-            saveState();
-        });
-
-        // ---------- Модуль времени (ОСНОВНОЙ ИНТЕРВАЛ) ----------
-        let mainInterval;
-        function setGameInterval(speedMultiplier) {
-            if (mainInterval) clearInterval(mainInterval);
-            let intervalMs = 3000 / speedMultiplier;
-            mainInterval = setInterval(() => {
-                if (dragonState.gameEnded) return;
-                dragonState.tick();
-                triggerRandomEvent();
-                const stageChanged = dragonState.checkStage();
-                updateView({ stageChanged, ageTick: true });
-                checkAchievements();
-                saveState();
-            }, intervalMs);
         }
-
-        // Скорость
-        const speedSlider = document.getElementById('speedSlider');
-        speedSlider.addEventListener('input', (e) => {
-            setGameInterval(parseInt(e.target.value));
-        });
-
-        // ---------- Система подсчёта очков победы ----------
+        
+        // ========== ПОБЕДА / СМЕРТЬ ==========
         function calculateVictoryPoints() {
-            let points = 0;
-            // Возраст: 10 очков за каждый год
-            points += dragonState.age * 10;
-            
-            // Среднее значение показателей (голод, счастье, здоровье) * 5
+            let points = dragonState.age * 10;
             const avgStat = (dragonState.hunger + dragonState.happiness + dragonState.health) / 3;
             points += avgStat * 5;
-            
-            // Бонус за стихию
             if (dragonState.element === 'fire') points += 200;
             if (dragonState.element === 'ice') points += 200;
             if (dragonState.element === 'magic') points += 300;
-            
-            // Достижения: по 500 за каждое
             if (dragonState.achievements.caretaker) points += 500;
             if (dragonState.achievements.collector) points += 500;
             if (dragonState.achievements.elder) points += 500;
-            
-            // Оставшиеся предметы в инвентаре: по 20 за каждый
-            const totalItems = Object.values(dragonState.inventory).reduce((a,b) => a + b, 0);
+            const totalItems = Object.values(dragonState.inventory).reduce((a,b) => a+b, 0);
             points += totalItems * 20;
-            
-            // Дополнительные бонусы за долгожительство
             if (dragonState.age >= 30) points += 300;
             if (dragonState.age >= 50) points += 500;
-            
-            // Если все параметры 100, даём бонус 1000
-            if (dragonState.hunger === 100 && dragonState.happiness === 100 && dragonState.health === 100) {
-                points += 1000;
-            }
-            
-            return {
-                total: Math.floor(points),
-                agePoints: dragonState.age * 10,
-                statPoints: Math.floor(avgStat * 5),
-                elementBonus: dragonState.element === 'fire' ? 200 : (dragonState.element === 'ice' ? 200 : (dragonState.element === 'magic' ? 300 : 0)),
-                achievementPoints: (dragonState.achievements.caretaker?500:0)+(dragonState.achievements.collector?500:0)+(dragonState.achievements.elder?500:0),
-                itemPoints: totalItems * 20,
-                extraBonus: (dragonState.age>=30?300:0)+(dragonState.age>=50?500:0)+(dragonState.hunger===100&&dragonState.happiness===100&&dragonState.health===100?1000:0)
-            };
+            if (dragonState.hunger === 100 && dragonState.happiness === 100 && dragonState.health === 100) points += 1000;
+            return { total: Math.floor(points) };
         }
         
-        // Показать модалку победы
         function showVictory() {
             if (dragonState.gameEnded) return;
             const points = calculateVictoryPoints();
-            const details = `
-                <p><strong>🐉 Ваш дракон завершил путь!</strong></p>
-                <p>📊 Возраст: ${dragonState.age} лет → ${points.agePoints} очков</p>
-                <p>❤️ Средние показатели: ${Math.floor((dragonState.hunger + dragonState.happiness + dragonState.health)/3)}% → ${points.statPoints} очков</p>
-                <p>✨ Стихия: ${dragonState.element === 'fire' ? 'Огненный' : dragonState.element === 'ice' ? 'Ледяной' : 'Магический'} → ${points.elementBonus} очков</p>
-                <p>🏅 Достижения: ${points.achievementPoints} очков</p>
-                <p>🎒 Предметы: ${Object.values(dragonState.inventory).reduce((a,b)=>a+b,0)} шт. → ${points.itemPoints} очков</p>
-                <p>🎁 Бонусы: ${points.extraBonus} очков</p>
-                <hr>
-                <h2>ИТОГО: ${points.total} ОЧКОВ!</h2>
-                <p>✨ Легенда о вашем драконе будет жить вечно. ✨</p>
-            `;
+            const details = `<p>🐉 Ваш дракон завершил путь! Итоговые очки: <strong>${points.total}</strong></p><p>Спасибо за игру!</p>`;
             document.getElementById('victoryDetails').innerHTML = details;
             document.getElementById('victoryModal').classList.add('active');
             dragonState.gameEnded = true;
             saveState();
-            // Остановить интервал или просто блокировать действия – интервал продолжит тикать, но проверка gameEnded не даст изменять состояние
         }
         
-        // Кнопка победы
-        victoryBtn.addEventListener('click', showVictory);
-        
-        // Закрытие модалки победы
-        const victoryModal = document.getElementById('victoryModal');
-        const closeVictory = document.getElementById('closeVictory');
-        closeVictory.onclick = () => victoryModal.classList.remove('active');
-        document.getElementById('resetAfterVictory').onclick = () => {
-            victoryModal.classList.remove('active');
-            resetToNewGame();
-        };
-        
-        // ---------- Сохранение и загрузка состояния ----------
-        function saveState() {
-            const state = {
-                age: dragonState.age,
-                stage: dragonState.stage,
-                personality: dragonState.personality,
-                element: dragonState.element,
-                hunger: dragonState.hunger,
-                happiness: dragonState.happiness,
-                health: dragonState.health,
-                inventory: { ...dragonState.inventory },
-                achievements: { ...dragonState.achievements },
-                lastDaily: dragonState.lastDaily,
-                usedItems: Array.from(window.usedItems || []),
-                gameEnded: dragonState.gameEnded
-            };
-            localStorage.setItem('dragonSaga', JSON.stringify(state));
-        }
-
         function resetToNewGame() {
-            dragonState.age = 0;
-            dragonState.stage = 'egg';
-            dragonState.setRandomPersonality();
-            dragonState.element = 'normal';
-            dragonState.hunger = 100;
-            dragonState.happiness = 100;
-            dragonState.health = 100;
+            dragonState.age = 0; dragonState.stage = 'egg'; dragonState.setRandomPersonality(); dragonState.element = 'normal';
+            dragonState.hunger = 100; dragonState.happiness = 100; dragonState.health = 100;
             dragonState.inventory = { apple: 3, fish: 2, ball: 1, potion: 1 };
             dragonState.achievements = { caretaker: false, collector: false, elder: false };
-            dragonState.lastDaily = null;
-            dragonState.gameEnded = false;
-            window.usedItems = new Set();
+            dragonState.lastDaily = null; dragonState.gameEnded = false; dragonState.dead = false;
+            usedItemsSet.clear();
             updateView({});
             renderAchievements();
             saveState();
-            showMessage('🔄 Прогресс сброшен. Новая игра!');
+            showMessage("🔄 Новая игра! Удачи!");
+            document.getElementById('deathModal').classList.remove('active');
+            document.getElementById('victoryModal').classList.remove('active');
         }
-
+        
+        // ========== ТУТОРИАЛ ==========
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('active');
+            if (!dragonState.tutorialShown) {
+                dragonState.tutorialShown = true;
+                saveState();
+            }
+        }
+        
+        // ========== СОХРАНЕНИЕ ==========
+        function saveState() {
+            const state = {
+                age: dragonState.age, stage: dragonState.stage, personality: dragonState.personality,
+                element: dragonState.element, hunger: dragonState.hunger, happiness: dragonState.happiness,
+                health: dragonState.health, inventory: dragonState.inventory, achievements: dragonState.achievements,
+                lastDaily: dragonState.lastDaily, gameEnded: dragonState.gameEnded, dead: dragonState.dead,
+                tutorialShown: dragonState.tutorialShown, usedItems: Array.from(usedItemsSet)
+            };
+            localStorage.setItem('dragonSaga', JSON.stringify(state));
+        }
+        
         function loadState() {
             const saved = localStorage.getItem('dragonSaga');
             if (saved) {
                 try {
-                    const state = JSON.parse(saved);
-                    dragonState.age = state.age || 0;
-                    dragonState.stage = state.stage || 'egg';
-                    dragonState.personality = state.personality || 'lazy';
-                    dragonState.element = state.element || 'normal';
-                    dragonState.hunger = state.hunger ?? 100;
-                    dragonState.happiness = state.happiness ?? 100;
-                    dragonState.health = state.health ?? 100;
-                    dragonState.inventory = state.inventory || { apple: 3, fish: 2, ball: 1, potion: 1 };
-                    dragonState.achievements = state.achievements || { caretaker: false, collector: false, elder: false };
-                    dragonState.lastDaily = state.lastDaily || null;
-                    dragonState.gameEnded = state.gameEnded || false;
-                    window.usedItems = new Set(state.usedItems || []);
-                } catch (e) {
-                    resetToNewGame();
-                }
-            } else {
-                resetToNewGame();
-            }
-        }
-
-        // ---------- Инициализация ----------
-        window.usedItems = new Set();
-        loadState();
-
-        updateView({});
-        renderAchievements();
-        setGameInterval(parseInt(speedSlider.value));
-
-        // Обработчики кнопок действий с проверкой gameEnded
-        function actionGuard(action) {
-            if (dragonState.gameEnded) {
-                showMessage('Игра завершена! Нажмите "Сброс" для новой игры.');
-                return false;
-            }
-            return true;
+                    const s = JSON.parse(saved);
+                    Object.assign(dragonState, s);
+                    dragonState.inventory = s.inventory || { apple: 3, fish: 2, ball: 1, potion: 1 };
+                    dragonState.achievements = s.achievements || { caretaker: false, collector: false, elder: false };
+                    usedItemsSet = new Set(s.usedItems || []);
+                    if (dragonState.dead) document.getElementById('deathModal').classList.add('active');
+                } catch(e) { resetToNewGame(); }
+            } else { resetToNewGame(); }
+            if (!dragonState.tutorialShown) setTimeout(() => showTutorial(), 500);
         }
         
-        document.getElementById('feedBtn').addEventListener('click', () => {
-            if (!actionGuard()) return;
-            dragonState.hunger = Math.min(100, dragonState.hunger + 10);
-            dragonState.health = Math.min(100, dragonState.health + 2);
-            dragonImage.classList.add('feed-animation');
-            setTimeout(() => dragonImage.classList.remove('feed-animation'), 400);
-            updateView({});
-            saveState();
-        });
-        document.getElementById('playBtn').addEventListener('click', () => {
-            if (!actionGuard()) return;
-            dragonState.happiness = Math.min(100, dragonState.happiness + 10);
-            dragonState.hunger = Math.max(0, dragonState.hunger - 3);
-            dragonImage.classList.add('play-animation');
-            setTimeout(() => dragonImage.classList.remove('play-animation'), 500);
-            updateView({});
-            saveState();
-        });
-        document.getElementById('healBtn').addEventListener('click', () => {
-            if (!actionGuard()) return;
-            dragonState.health = Math.min(100, dragonState.health + 15);
-            dragonState.happiness = Math.max(0, dragonState.happiness - 2);
-            dragonImage.classList.add('heal-animation');
-            setTimeout(() => dragonImage.classList.remove('heal-animation'), 600);
-            updateView({});
-            saveState();
-        });
-
-        document.getElementById('inventoryBtn').addEventListener('click', openInventory);
-        document.getElementById('miniGameBtn').addEventListener('click', () => {
-            if (!actionGuard()) return;
-            miniGameModal.classList.add('active');
-        });
-        evolveBtn.addEventListener('click', () => {
-            if (!actionGuard()) return;
-            evolveModal.classList.add('active');
-        });
-
-        // Кнопка сброса
-        document.getElementById('resetBtn').addEventListener('click', () => {
-            if (confirm('Сбросить весь прогресс? Это действие нельзя отменить.')) {
-                resetToNewGame();
-            }
-        });
-
-        // Закрытие модалок при клике вне
-        window.onclick = (e) => {
-            if (e.target === inventoryModal) inventoryModal.classList.remove('active');
-            if (e.target === miniGameModal) miniGameModal.classList.remove('active');
-            if (e.target === evolveModal) evolveModal.classList.remove('active');
-            if (e.target === victoryModal) victoryModal.classList.remove('active');
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        function setGameInterval(speed) {
+            if (mainInterval) clearInterval(mainInterval);
+            const ms = Math.max(500, 3000 / speed);
+            mainInterval = setInterval(() => {
+                if (dragonState.gameEnded) return;
+                dragonState.tick();
+                if (dragonState.gameEnded && dragonState.dead) return;
+                const stageChanged = dragonState.checkStage();
+                updateView({ stageChanged, ageTick: true });
+                checkAchievements();
+                saveState();
+            }, ms);
+        }
+        
+        loadState();
+        updateView({});
+        renderAchievements();
+        setGameInterval(parseInt(document.getElementById('speedSlider').value));
+        document.getElementById('speedSlider').addEventListener('input', (e) => setGameInterval(parseInt(e.target.value)));
+        
+        // Кнопки
+        document.getElementById('feedBtn').onclick = feed;
+        document.getElementById('playBtn').onclick = play;
+        document.getElementById('healBtn').onclick = heal;
+        document.getElementById('inventoryBtn').onclick = openInventory;
+        document.getElementById('miniGameBtn').onclick = () => { if (actionGuard()) document.getElementById('miniGameModal').classList.add('active'); };
+        document.getElementById('startMiniGameBtn').onclick = startMiniGame;
+        document.getElementById('dailyBtn').onclick = dailyBonus;
+        document.getElementById('evolveBtn').onclick = () => { if (actionGuard()) document.getElementById('evolveModal').classList.add('active'); };
+        document.getElementById('victoryBtn').onclick = showVictory;
+        document.getElementById('resetBtn').onclick = () => { if (confirm("Сбросить игру?")) resetToNewGame(); };
+        document.getElementById('helpButton').onclick = showTutorial;
+        document.getElementById('dragonImage').onclick = () => { if (actionGuard()) { dragonState.happiness = Math.min(100, dragonState.happiness + 1); updateView({}); saveState(); } };
+        
+        // Закрытие модалок
+        const closeModals = () => {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            if (miniGameActive) endMiniGame(false);
         };
+        document.getElementById('closeInventory').onclick = closeModals;
+        document.getElementById('closeMiniGame').onclick = closeModals;
+        document.getElementById('closeEvolve').onclick = closeModals;
+        document.getElementById('closeVictory').onclick = closeModals;
+        document.getElementById('closeDeath').onclick = closeModals;
+        document.getElementById('closeTutorial').onclick = closeModals;
+        document.getElementById('closeTutorialBtn').onclick = closeModals;
+        document.getElementById('resetAfterDeath').onclick = () => { closeModals(); resetToNewGame(); };
+        document.getElementById('resetAfterVictory').onclick = () => { closeModals(); resetToNewGame(); };
+        
+        document.getElementById('evolveFire').onclick = () => { if (actionGuard()) { dragonState.element = 'fire'; showMessage('🔥 Огненный дракон!'); document.getElementById('evolveModal').classList.remove('active'); updateView({}); saveState(); } };
+        document.getElementById('evolveIce').onclick = () => { if (actionGuard()) { dragonState.element = 'ice'; showMessage('❄️ Ледяной дракон!'); document.getElementById('evolveModal').classList.remove('active'); updateView({}); saveState(); } };
+        document.getElementById('evolveMagic').onclick = () => { if (actionGuard()) { dragonState.element = 'magic'; showMessage('✨ Магический дракон!'); document.getElementById('evolveModal').classList.remove('active'); updateView({}); saveState(); } };
     })();
 </script>
 </body>
